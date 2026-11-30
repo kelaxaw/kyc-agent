@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:kyc-agent:case-input:2",
+  "title": "KYC investigation input snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "caseId", "dataClass", "revision", "asOf", "reviewType", "policyId", "subject", "materials", "checks"],
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "dataClass": {"enum": ["synthetic", "publicPersonSimulation"]},
+    "caseId": {"$ref": "#/$defs/caseId"},
+    "revision": {"type": "integer", "minimum": 1},
+    "asOf": {"type": "string", "format": "date"},
+    "reviewType": {"enum": ["onboarding", "sourceOfWealth", "profileUpdate", "registryReview"]},
+    "policyId": {"type": "string", "minLength": 1},
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fullName", "sourceId"],
+      "properties": {"fullName": {"type": "string", "minLength": 1}, "sourceId": {"$ref": "#/$defs/materialId"}}
+    },
+    "materials": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/material"}},
+    "checks": {"$ref": "#/$defs/checks"}
+  },
+  "$defs": {
+    "caseId": {"type": "string", "minLength": 1},
+    "materialId": {"type": "string", "minLength": 1},
+    "material": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "origin", "fields"],
+      "properties": {
+        "id": {"$ref": "#/$defs/materialId"},
+        "type": {"type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$"},
+        "origin": {"enum": ["applicant", "document", "platform", "provider", "registry"]},
+        "ocr": {
+          "type": "object", "required": ["fields"], "additionalProperties": false,
+          "properties": {
+            "fields": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "required": ["title", "value"], "additionalProperties": false,
+                "properties": {
+                  "title": {"type": "string", "minLength": 1}, "value": {"type": "string"},
+                  "conf": {"type": "string"}, "valueUTC": {"type": "string"}
+                }
+              }
+            }
+          }
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[a-z][a-zA-Z0-9]*$", "not": {"enum": ["holderName", "surname", "givenNames", "dateOfBirth"]}},
+          "properties": {
+            "person": {
+              "type": "object", "minProperties": 1, "additionalProperties": false,
+              "properties": {
+                "birthDate": {"$ref": "#/$defs/day"}, "firstName": {"type": "string"},
+                "lastName": {"type": "string"}, "middleName": {"type": "string"}
+              }
+            },
+            "documentDate": {"$ref": "#/$defs/day"},
+            "issueDate": {"$ref": "#/$defs/day"}, "expiryDate": {"$ref": "#/$defs/day"},
+            "startDate": {"$ref": "#/$defs/day"}, "endDate": {"$ref": "#/$defs/day"},
+            "drawdownDate": {"$ref": "#/$defs/day"}, "effectiveDate": {"$ref": "#/$defs/day"},
+            "signedOn": {"$ref": "#/$defs/day"}, "marriageDate": {"$ref": "#/$defs/day"},
+            "fullName": {"type": "string"},
+            "serviceAddress": {"type": "string"}, "residentialAddress": {"type": "string"},
+            "grossPay": {"$ref": "#/$defs/money"}, "netPay": {"$ref": "#/$defs/money"},
+            "amountDue": {"$ref": "#/$defs/money"}, "employmentIncome": {"$ref": "#/$defs/money"},
+            "loanAmount": {"$ref": "#/$defs/money"}, "monthlyRent": {"$ref": "#/$defs/money"},
+            "monthlySalary": {"$ref": "#/$defs/money"}
+          },
+          "additionalProperties": {"$ref": "#/$defs/value"}
+        }
+      },
+      "anyOf": [
+        {"properties": {"fields": {"type": "object", "minProperties": 1}}},
+        {"properties": {"ocr": {}}, "required": ["ocr"]}
+      ]
+    },
+    "day": {"type": "string", "format": "date"},
+    "money": {
+      "type": "object", "required": ["amount", "currency"], "additionalProperties": false,
+      "properties": {"amount": {"type": "number"}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}
+    },
+    "value": {
+      "anyOf": [
+        {"type": "string"}, {"type": "number"}, {"type": "boolean"},
+        {"type": "object", "additionalProperties": {"$ref": "#/$defs/value"}},
+        {"type": "array", "items": {"$ref": "#/$defs/value"}}
+      ]
+    },
+    "checks": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "result", "sourceId"],
+        "properties": {
+          "kind": {"enum": ["documentAuthenticity", "liveness", "faceMatch", "previousIdentity", "previousApplication", "sanctions", "pep"]},
+          "result": {"enum": ["passed", "failed", "match", "possibleMatch", "noConfirmedMatch", "inconclusive", "unavailable"]},
+          "sourceId": {"$ref": "#/$defs/materialId"}
+        }
+      }
+    },
+    "update": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "caseId", "revision", "asOf", "materials", "checks"],
+      "properties": {
+        "schemaVersion": {"const": 2}, "caseId": {"$ref": "#/$defs/caseId"},
+        "revision": {"type": "integer", "minimum": 2}, "asOf": {"type": "string", "format": "date"},
+        "materials": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/material"}},
+        "checks": {"$ref": "#/$defs/checks"}
+      }
+    }
+  }
+}

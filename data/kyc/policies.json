@@ -1,0 +1,7 @@
+{
+  "identity-v1": "Reconcile identity information across available sources. For a new application, check personal account history and sanctions matches. When reviewing a public role, cite the source and date and explain whether the available identifiers are sufficient to establish a match. An unavailable check result remains unknown.",
+  "address-v1": "Verify identity and look for readable proof of address in the applicant's name. A utility bill must be no more than 90 days old on the review date.",
+  "wealthcase-v1": "For an individual brokerage account, check the signed application, identity document, tax form, and address. Accept proof of address dated 0 to 90 days before the review date, inclusive.",
+  "northshore-v1": "For a personal account, check the application, identity document, proof of address, and due diligence evidence. For high-risk cases, also check source-of-funds and source-of-wealth evidence, screening, and enhanced due diligence approval.",
+  "sow-v1": "Check the customer's source-of-wealth claims against available evidence. State which dates, amounts, parties, and periods each source supports. For material claims with insufficient evidence, specify what corroboration to request. Explain the finding for each claim separately."
+}
