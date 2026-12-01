@@ -29,7 +29,7 @@ Give compliance officers a verifiable case file assembled from application data,
 
 ## Current state
 
-The investigation workflow and synthetic data generator are pending implementation. Four business scenarios and their expected behavior are defined below.
+The local generator supplies the corporate shareholder scenario in two revisions. The investigation workflow and the other three business scenarios are pending implementation.
 
 ## Demo scenario
 

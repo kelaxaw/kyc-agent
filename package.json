@@ -10,9 +10,12 @@
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "lint": "oxlint apps data",
-    "test": "node --test data/kyc/read-case.test.mjs && turbo run test"
+    "test": "node --test data/kyc/read-case.test.mjs data/kyb/test/generator.test.mjs && turbo run test",
+    "generate:kyb": "node data/kyb/cli.mjs"
   },
   "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "oxlint": "1.96.0",
     "turbo": "2.11.13"
   }
