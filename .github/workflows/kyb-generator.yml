@@ -1,0 +1,32 @@
+name: KYB generator
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'data/kyb/**'
+      - '.github/workflows/kyb-generator.yml'
+      - '.node-version'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.gitignore'
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: Verify synthetic onboarding evidence
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+      - uses: pnpm/action-setup@v4
+      - run: pnpm --filter kyc-agent install --frozen-lockfile
+      - name: Run generator acceptance tests
+        run: node --test data/kyb/test/generator.test.mjs
+      - name: Verify detection of premature shareholder disclosure
+        run: node data/kyb/test/verify-leak.mjs
