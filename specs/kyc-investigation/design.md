@@ -24,7 +24,8 @@ The first milestone supports [four generated business scenarios](spec.md#demo-sc
 flowchart LR
     KYC[NeuroVision and other live providers] -.-> Adapter[Verification source interface]
     Adapter -->|Check result| API[NestJS API]
-    Generator[Synthetic data generator] -->|JSON snapshots| DB
+    Generator[Synthetic data generator] -->|Versioned JSON files| Generated[Generated case snapshots]
+    Generated -->|Case and revision| Worker
     Generator --> Synthetic[Generated source responses]
     Synthetic --> Adapter
     UI[React compliance workspace] <-->|Run, review, and decide| API
@@ -77,7 +78,7 @@ Example material for a company representative.
 
 The synthetic source adapter reads generated JSON. A future NeuroVision adapter validates the selected response, copies allowed OCR fields, and associates them with a related party and material. Separate `checks[]` entries carry `kind`, `result`, and `sourceId`. Preserve missing, skipped, failed, and negative outcomes as distinct states. Verify mappings against representative provider responses before enabling live calls. [NeuroVision AML results](https://neurovision.ru/docs/produkty/aml/api-i-integracziya/poluchenie-rezultata/)
 
-Prior-application search uses jurisdiction and registration number and excludes the current application. Sanctions screening covers the company and identified related parties. Retain the outcome and evidence and show unknown ownership parties for whom screening is still pending. The generator supplies separate responses for these checks.
+Prior-application search uses jurisdiction and registration number and excludes the current application. Sanctions screening covers the company and identified related parties. Retain the outcome and evidence and show unknown ownership parties for whom screening is still pending. The generator emits dated source records shared by applications in a synthetic dataset. A JSON-backed reader answers registry, prior-application, sanctions and publication queries using the selected case access and revision date. Publications can support a specific unresolved question. The [source operations and examples](plan.md#shared-synthetic-sources) define the first implementation.
 
 | Boundary | Payload |
 | --- | --- |
@@ -127,7 +128,7 @@ The first end-to-end check uses generated JSON and synthetic source responses. V
 
 | Decision | Remaining question | Affected area |
 | --- | --- | --- |
-| C-01, C-02 | Business onboarding, the director-change scenario, and manual triggering are selected. | First run and representative authority report. |
+| C-01, C-02 | Business onboarding, the corporate ownership scenario, and manual triggering are selected. | First run and evidence-backed ownership findings across two revisions. |
 | C-03, C-07 | Synthetic JSON and OCR shape are selected. Verify live response mapping and access to originals. | Provider adapter and file retention. |
 | C-04–C-06 | Confirm sources, match criteria, comparison rules, and follow-up triggers. | Worker tools, query fields, and stop conditions. |
 | C-08 | Confirm approved recipients and fields for live data, including model, external sources, and tracing. | Deployment and data flows. |

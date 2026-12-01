@@ -16,7 +16,7 @@ On November 30, business onboarding became the MVP focus. The generator covers c
 
 The participant selects a case in the compliance workspace and starts an investigation manually. Automatic triggers can be added with a later integration.
 
-The director change is the first end-to-end scenario. Its generated evidence includes an application, registry extract, independent registry snapshot, power of attorney, and appointment resolution. Generate prior-application and sanctions responses and produce the expected summary separately.
+The corporate ownership case is the first end-to-end scenario. Its initial evidence identifies a corporate shareholder. A later extract identifies its sole individual owner and establishes her indirect stake. The director-change scenario remains part of the four-case demo. Generate prior-application and sanctions responses and produce the expected summary separately.
 
 ## C-03 Input contract
 

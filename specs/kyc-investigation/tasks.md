@@ -6,9 +6,9 @@ Draft for review, November 30, 2026. See the [delivery sequence](plan.md) and [r
 
 ### KYC-01 Define the first generated scenario
 
-- **Inputs.** The demo scenario, REQ-004, REQ-007, and AC-005 in the [specification](spec.md), and C-04 through C-06 and C-10 in the [open decisions](clarifications.md).
-- **Scope.** A director change that affects verification of the representative’s authority.
-- **Deliverable.** Specify both director roles, the registry extract, appointment and power-of-attorney dates, and the expected finding on authority. Define prior-application and sanctions responses and the evidence each response supplies.
+- **Inputs.** The demo scenario, REQ-004, AC-005, and AC-013 in the [specification](spec.md), and C-04 through C-06 and C-10 in the [open decisions](clarifications.md).
+- **Scope.** A corporate shareholder whose individual owner becomes known in a later revision.
+- **Deliverable.** Specify the declared owner, direct stakes, missing shareholder evidence and later extract. Record the expected ownership findings and screening subjects at each revision. Define prior-application and sanctions responses and the evidence each response supplies.
 - **Verification.** Walk through the case manually from the inputs to the summary. Identify which response supports each finding and what the officer sees.
 
 ### KYC-02 Scaffold the applications and verification commands
@@ -20,9 +20,9 @@ Draft for review, November 30, 2026. See the [delivery sequence](plan.md) and [r
 
 ### KYC-11 Implement the synthetic case generator
 
-- **Inputs.** [Business scenarios](spec.md#demo-scenario) and the [LLM input contract](design.md#llm-input-json-contract). KYC-01 defines the first scenario and its source responses.
-- **Scope.** A local command accepts a scenario and seed. It builds an application, materials with extracted fields or text, test registry records, and check responses from scenario facts. The scenario determines discrepancies, gaps, new revisions, and integrity signals.
-- **Deliverable.** Emit input snapshots, source responses, and expected results separately outside Git. Evidence has stable IDs. OCR identity fields use `ocr.fields[]` with `title` and `value`. The evaluator retains expected results and scenario labels.
+- **Inputs.** [Business scenarios](spec.md#demo-scenario) and the [LLM input contract](design.md#llm-input-json-contract). KYC-01 defines the first scenario and its source responses. See the [generator implementation plan](plan.md#synthetic-generator-implementation-plan).
+- **Scope.** A local command accepts a scenario and seed. It builds linked company and person identities, applications, extracted document evidence, registry records, sanctions entries and publications from scenario facts and seeded background data. The scenario determines discrepancies, gaps, new revisions, and integrity signals.
+- **Deliverable.** Emit input snapshots, searchable source records and expected results separately outside Git. Evidence has stable IDs. OCR identity fields use `ocr.fields[]` with `title` and `value`. The evaluator retains expected results and scenario labels.
 - **Verification.** Confirm identical inputs generate identical JSON. Validate snapshot structure and evidence references within each revision, and verify that the generated evidence supports expected findings. For a follow-up case, confirm the new evidence first appears in the later revision.
 
 KYC-01 and KYC-02 can proceed independently. KYC-11 depends on KYC-01 and can proceed alongside the scaffold. KYC-03 uses generated data from KYC-11. KYC-04 uses that data through KYC-03.

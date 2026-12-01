@@ -30,4 +30,8 @@ pnpm lint
 pnpm test
 ```
 
-`pnpm test` runs the existing case-data checks with Node.js and the application tests with Vitest.
+`pnpm test` runs the individual case-data checks, the business generator acceptance suite and the application tests.
+
+## Synthetic business case
+
+Generate the two Globex onboarding revisions with `pnpm generate:kyb --scenario corporate-owner --seed 42`. The CLI prints the dataset path under `data/kyb/generated/`. See the [generator guide](data/kyb/README.md) for scenario inputs, revision-scoped evidence reads and evaluator references.

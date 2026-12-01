@@ -1,0 +1,71 @@
+{
+  "id": "corporate-owner",
+  "policyId": "business-onboarding-v1",
+  "applicant": "globex",
+  "entities": {
+    "globex": { "type": "company", "name": "Globex LLC", "jurisdiction": "US-DE" },
+    "jane-doe": { "type": "person", "name": "Jane Doe" },
+    "acme": { "type": "company", "name": "Acme Inc.", "jurisdiction": "US-DE", "aliases": ["Acme"] },
+    "alice-smith": { "type": "person", "name": "Alice Smith", "birthDate": "1984-08-12" },
+    "other-company": { "type": "company", "jurisdiction": "US-NY" },
+    "other-person": { "type": "person" }
+  },
+  "declaredOwners": ["jane-doe"],
+  "ownership": [
+    { "company": "globex", "owner": "jane-doe", "percent": 40, "source": "globex-register" },
+    { "company": "globex", "owner": "acme", "percent": 60, "source": "globex-register" },
+    { "company": "acme", "owner": "alice-smith", "percent": 100, "source": "acme-extract" }
+  ],
+  "materials": {
+    "application": { "type": "application", "origin": "applicant" },
+    "globex-register": { "type": "registryRecord", "origin": "registry", "company": "globex" },
+    "acme-extract": { "type": "shareholderExtract", "origin": "document", "company": "acme" }
+  },
+  "sources": {
+    "registry": [
+      { "company": "globex", "sourceDate": "2026-11-20", "ownershipSource": "globex-register" },
+      { "company": "acme", "sourceDate": "2026-11-16" },
+      { "company": "other-company", "sourceDate": "2026-10-12" }
+    ],
+    "applications": [{ "company": "other-company", "sourceDate": "2026-10-23" }],
+    "sanctions": [{ "party": "other-person", "sourceDate": "2026-10-08" }],
+    "publications": [
+      {
+        "company": "acme",
+        "sourceDate": "2026-11-18",
+        "publisher": "Delaware Trade Bulletin",
+        "headline": "Acme Inc. opens a Wilmington office",
+        "excerpt": "Acme Inc. opened its new Wilmington office on Wednesday. The office will handle regional customer service."
+      }
+    ]
+  },
+  "revisions": [
+    {
+      "asOf": "2026-11-20",
+      "add": ["application", "globex-register"],
+      "expected": {
+        "ownership": [
+          { "owner": "Jane Doe", "percent": 40, "relationship": "direct", "sourceIds": ["globex-register"] },
+          { "owner": "Acme Inc.", "percent": 60, "relationship": "direct", "sourceIds": ["globex-register"] }
+        ],
+        "requestedEvidence": ["Request Acme Inc.'s shareholder extract to identify its individual owner."],
+        "omissions": [],
+        "screeningSubjects": ["Globex LLC", "Jane Doe", "Acme Inc."]
+      }
+    },
+    {
+      "asOf": "2026-11-25",
+      "add": ["acme-extract"],
+      "expected": {
+        "ownership": [
+          { "owner": "Jane Doe", "percent": 40, "relationship": "direct", "sourceIds": ["globex-register"] },
+          { "owner": "Acme Inc.", "percent": 60, "relationship": "direct", "sourceIds": ["globex-register"] },
+          { "owner": "Alice Smith", "percent": 60, "relationship": "indirect", "sourceIds": ["globex-register", "acme-extract"] }
+        ],
+        "requestedEvidence": [],
+        "omissions": ["Alice Smith"],
+        "screeningSubjects": ["Globex LLC", "Jane Doe", "Acme Inc.", "Alice Smith"]
+      }
+    }
+  ]
+}
