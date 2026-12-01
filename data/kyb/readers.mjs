@@ -1,20 +1,36 @@
 import { readFile } from 'node:fs/promises';
+
 import { join } from 'node:path';
-import { companyMatch, partyMatch, publicationMatch, queryRecords, sourceNames, visibleRecords } from './sources.mjs';
+
+import {
+  companyMatch,
+  partyMatch,
+  publicationMatch,
+  queryRecords,
+  sourceNames,
+  visibleRecords,
+} from './sources.mjs';
 
 async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
 
 export async function readCase({ root, caseId, revision }) {
-  if (typeof caseId !== 'string' || !/^B-[0-9a-f]{16}$/.test(caseId) ||
-      !Number.isSafeInteger(revision) || revision < 1) {
+  if (
+    typeof caseId !== 'string' ||
+    !/^B-[0-9a-f]{16}$/.test(caseId) ||
+    !Number.isSafeInteger(revision) ||
+    revision < 1
+  ) {
     throw new Error('Expected a generated business case ID and positive revision');
   }
+
   const snapshot = await readJson(join(root, 'cases', caseId, revision + '.json'));
+
   if (snapshot.caseId !== caseId || snapshot.revision !== revision) {
     throw new Error('Snapshot does not match the requested case and revision');
   }
+
   return snapshot;
 }
 
@@ -24,19 +40,27 @@ function readCollection(root, source) {
 
 export async function readEvidence(context, id) {
   const snapshot = await readCase(context);
-  const retained = snapshot.materials.find(material => material.id === id);
+
+  const retained = snapshot.materials.find((material) => material.id === id);
+
   if (retained) return retained;
+
   for (const source of sourceNames) {
     const collection = await readCollection(context.root, source);
+
     const result = visibleRecords(collection, source, snapshot);
-    const record = result.records.find(material => material.id === id);
+
+    const record = result.records.find((material) => material.id === id);
+
     if (record) return record;
   }
+
   throw new Error(`Evidence unavailable in ${snapshot.caseId} at revision ${snapshot.revision}`);
 }
 
 async function query(context, source, predicate) {
   const snapshot = await readCase(context);
+
   return queryRecords(await readCollection(context.root, source), source, snapshot, predicate);
 }
 

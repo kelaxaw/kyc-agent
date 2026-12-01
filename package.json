@@ -6,6 +6,7 @@
     "node": "26.x"
   },
   "scripts": {
+    "prepare": "husky",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
@@ -13,9 +14,20 @@
     "test": "node --test data/kyc/read-case.test.mjs data/kyb/test/generator.test.mjs && turbo run test",
     "generate:kyb": "node data/kyb/cli.mjs"
   },
+  "lint-staged": {
+    "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}": [
+      "oxfmt --write",
+      "oxlint --fix -A all -D @stylistic/padding-line-between-statements -D @stylistic/lines-between-class-members"
+    ],
+    "*.{css,html,json,jsonc}": "oxfmt --write --no-error-on-unmatched-pattern"
+  },
   "devDependencies": {
+    "@stylistic/eslint-plugin": "6.0.1",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
+    "husky": "9.1.7",
+    "lint-staged": "17.6.3",
+    "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
     "turbo": "2.11.13"
   }
