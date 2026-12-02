@@ -41,8 +41,8 @@ Use one JSON file per named scenario. Use fictional English names for companies 
     { "company": "acme", "owner": "alice-smith", "percent": 100, "source": "acme-extract" }
   ],
   "revisions": [
-    { "asOf": "2026-11-20", "add": ["application", "globex-register"] },
-    { "asOf": "2026-11-25", "add": ["acme-extract"] }
+    { "reviewDate": "2026-11-20", "add": ["application", "globex-register"] },
+    { "reviewDate": "2026-11-25", "add": ["acme-extract"] }
   ]
 }
 ```

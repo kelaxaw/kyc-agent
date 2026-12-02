@@ -104,9 +104,9 @@ function releaseSchedule(scenario) {
   requireValue(scenario.revisions.length > 0, 'At least one revision is required');
 
   for (const [index, revision] of scenario.revisions.entries()) {
-    requireValue(date(revision.asOf) >= previousDate, 'Revision dates must be chronological');
+    requireValue(date(revision.reviewDate) >= previousDate, 'Revision dates must be chronological');
 
-    previousDate = revision.asOf;
+    previousDate = revision.reviewDate;
 
     for (const key of revision.add) {
       requireValue(
@@ -114,7 +114,7 @@ function releaseSchedule(scenario) {
         `Invalid material release: ${key}`,
       );
 
-      releases.set(key, { revision: index + 1, asOf: revision.asOf });
+      releases.set(key, { revision: index + 1, reviewDate: revision.reviewDate });
     }
 
     for (const source of revision.unavailableSources ?? []) {
@@ -133,9 +133,17 @@ function renderMaterials(scenario, releases, entity, id, caseId) {
   const authored = new Map();
 
   for (const [key, release] of releases) {
-    const { type, origin, company: issuer, sourceDate = release.asOf } = scenario.materials[key];
+    const {
+      type,
+      origin,
+      company: issuer,
+      sourceDate = release.reviewDate,
+    } = scenario.materials[key];
 
-    requireValue(date(sourceDate) <= release.asOf, 'Case material is dated after its release');
+    requireValue(
+      date(sourceDate) <= release.reviewDate,
+      'Case material is dated after its release',
+    );
 
     let fields;
 
@@ -298,7 +306,7 @@ function addPreparedChecks(snapshot, scenario, entity, visibleKeys, collections,
       origin: 'platform',
       fields: {
         source,
-        sourceDate: snapshot.asOf,
+        sourceDate: snapshot.reviewDate,
         query: subject,
         outcome: response.outcome,
         recordIds: response.records.map((record) => record.id),
@@ -425,7 +433,7 @@ export function generateDataset(scenario, seed) {
       dataClass: 'synthetic',
       caseId,
       revision,
-      asOf: definition.asOf,
+      reviewDate: definition.reviewDate,
       reviewType: 'onboarding',
       policyId: scenario.policyId,
       subject: { ...company, sourceId: authored.get(intakeKey).id },
@@ -457,6 +465,7 @@ export function generateDataset(scenario, seed) {
       ...expected,
       ownership,
       scenarioId: scenario.id,
+      seed,
       caseId,
       revision,
     });

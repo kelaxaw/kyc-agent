@@ -1,6 +1,8 @@
-import { readFile } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 
 import { join } from 'node:path';
+
+import { validateSnapshot } from './snapshot.mjs';
 
 import {
   companyMatch,
@@ -15,10 +17,32 @@ async function readJson(path) {
   return JSON.parse(await readFile(path, 'utf8'));
 }
 
+const caseIdPattern = /^B-[0-9a-f]{16}$/;
+
+export async function listRevisions({ root, caseId }) {
+  if (!caseIdPattern.test(caseId)) return [];
+
+  let files;
+
+  try {
+    files = await readdir(join(root, 'cases', caseId), { withFileTypes: true });
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+
+    throw error;
+  }
+
+  return files
+    .filter((file) => file.isFile() && /^[1-9][0-9]*\.json$/.test(file.name))
+    .map((file) => Number(file.name.slice(0, -5)))
+    .filter(Number.isSafeInteger)
+    .sort((a, b) => a - b);
+}
+
 export async function readCase({ root, caseId, revision }) {
   if (
     typeof caseId !== 'string' ||
-    !/^B-[0-9a-f]{16}$/.test(caseId) ||
+    !caseIdPattern.test(caseId) ||
     !Number.isSafeInteger(revision) ||
     revision < 1
   ) {
@@ -30,6 +54,14 @@ export async function readCase({ root, caseId, revision }) {
   if (snapshot.caseId !== caseId || snapshot.revision !== revision) {
     throw new Error('Snapshot does not match the requested case and revision');
   }
+
+  if (!Object.hasOwn(snapshot, 'reviewDate') && Object.hasOwn(snapshot, 'asOf')) {
+    snapshot.reviewDate = snapshot.asOf;
+
+    delete snapshot.asOf;
+  }
+
+  validateSnapshot(snapshot);
 
   return snapshot;
 }

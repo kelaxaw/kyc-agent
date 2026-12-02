@@ -15,9 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 import { parseArgs } from 'node:util';
 
-import Ajv2020 from 'ajv/dist/2020.js';
-
-import addFormats from 'ajv-formats';
+import { validateSnapshot } from './snapshot.mjs';
 
 import { generateDataset } from './generate.mjs';
 
@@ -107,19 +105,8 @@ try {
     Number(seed),
   );
 
-  const ajv = new Ajv2020();
-
-  addFormats(ajv);
-
-  const schema = JSON.parse(
-    await readFile(new URL('./case-input.schema.json', import.meta.url), 'utf8'),
-  );
-
-  const validate = ajv.compile(schema);
-
   for (const [path, data] of files) {
-    if (path.startsWith('cases/') && !validate(data))
-      throw new Error(path + ': ' + ajv.errorsText(validate.errors));
+    if (path.startsWith('cases/')) validateSnapshot(data);
   }
 
   const destination = await writeDataset(out, Number(seed), files);

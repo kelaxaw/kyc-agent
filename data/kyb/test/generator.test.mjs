@@ -17,6 +17,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
 import {
+  listRevisions,
   readCase,
   readEvidence,
   lookupCompany,
@@ -226,7 +227,7 @@ test('G1 intake identifies both direct holdings and requests the unresolved shar
 
   assert.equal(snapshot.revision, 1);
 
-  assert.equal(snapshot.asOf, '2026-11-20');
+  assert.equal(snapshot.reviewDate, '2026-11-20');
 
   assert.equal(snapshot.subject.legalName, 'Globex LLC');
 
@@ -249,6 +250,12 @@ test('G1 intake identifies both direct holdings and requests the unresolved shar
     assert.deepEqual(holding.sourceIds, [registryId]);
   }
 
+  assert.deepEqual(expected.missingEvidence, [
+    { company: 'Acme Inc.', documentType: 'shareholderExtract' },
+  ]);
+
+  assert.deepEqual(await listRevisions(baseline), [1, 2]);
+
   assert.match(expected.requestedEvidence.join(' '), /(?=.*acme)(?=.*shareholder)(?=.*extract)/i);
 
   assert.doesNotMatch(
@@ -260,7 +267,9 @@ test('G1 intake identifies both direct holdings and requests the unresolved shar
 test('G2 November 25 extract resolves the omitted indirect owner for screening', async () => {
   const ctx = at(baseline, 2);
 
-  assert.equal((await readCase(ctx)).asOf, '2026-11-25');
+  assert.equal((await readCase(ctx)).reviewDate, '2026-11-25');
+
+  assert.deepEqual((await reference(ctx)).missingEvidence, []);
 
   await checkResolvedOwnership(ctx);
 });
@@ -525,7 +534,7 @@ test('G6 seed 42 reproduces every byte, other seeds preserve the case and all ci
 
     const first = await readCase(ctx);
 
-    assert.equal(first.asOf, '2026-11-20');
+    assert.equal(first.reviewDate, '2026-11-20');
 
     assert.equal(first.subject.legalName, 'Globex LLC');
 
@@ -537,7 +546,7 @@ test('G6 seed 42 reproduces every byte, other seeds preserve the case and all ci
 
     const second = await readCase(at(ctx, 2));
 
-    assert.equal(second.asOf, '2026-11-25');
+    assert.equal(second.reviewDate, '2026-11-25');
 
     await checkResolvedOwnership(at(ctx, 2));
 
@@ -618,6 +627,7 @@ test('G7 moving the extract and its expectation to intake establishes both links
               sourceIds: ['globex-register', 'acme-extract'],
             },
           ],
+          missingEvidence: [],
           requestedEvidence: [],
           omissions: ['Alice Smith'],
           screeningSubjects: ['Globex LLC', 'Jane Doe', 'Acme Inc.', 'Alice Smith'],
@@ -630,7 +640,7 @@ test('G7 moving the extract and its expectation to intake establishes both links
 
   const snapshot = await readCase(ctx);
 
-  assert.equal(snapshot.asOf, '2026-11-20');
+  assert.equal(snapshot.reviewDate, '2026-11-20');
 
   assert.deepEqual((await reference(ctx)).requestedEvidence, []);
 
@@ -648,4 +658,25 @@ test('G7 moving the extract and its expectation to intake establishes both links
   );
 
   await assert.rejects(readCase(at(ctx, 2)));
+});
+
+test('reads a legacy business snapshot using its original review date', async () => {
+  const ctx = await generate('legacy');
+
+  const path = join(ctx.root, 'cases', ctx.caseId, '1.json');
+
+  const { reviewDate, ...snapshot } = await json(path);
+
+  await writeFile(path, JSON.stringify({ ...snapshot, asOf: reviewDate }));
+
+  const normalized = await readCase(ctx);
+
+  assert.equal(normalized.reviewDate, '2026-11-20');
+
+  assert.ok(!Object.hasOwn(normalized, 'asOf'));
+
+  assert.deepEqual(
+    await searchPublications(ctx, 'Acme'),
+    await searchPublications(baseline, 'Acme'),
+  );
 });

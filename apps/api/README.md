@@ -4,6 +4,8 @@ This NestJS application uses Fastify with request logging enabled. In the scaffo
 
 See [local development](../../README.md#local-development) for startup and verification commands.
 
+Run `pnpm --filter @kyc/api dev` from the repository root and open [Swagger UI](http://127.0.0.1:3000/docs). Expand `GET /ready`, select **Try it out**, then **Execute**. The API returns HTTP 200 with `{"status":"ready"}`. If you set `PORT`, use that port in the URL.
+
 ## Structure
 
 - `src/main.ts` starts NestJS and configures Fastify.
@@ -16,6 +18,20 @@ Group controllers, providers, and unit tests by feature. Each feature module reg
 
 ## Langfuse
 
-To enable trace export, set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` in the API process environment before running `pnpm dev`. The base URL selects the Langfuse Cloud region or self-hosted instance. Export is disabled if any of the three values is missing.
+Set `LANGFUSE_BASE_URL` to the origin of the project's Langfuse instance and set `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` to that project's API key pair. Use the API process environment or the local `apps/api/.env` file. Restart the API after changing these settings. All three values are required for export.
 
-The API registers a dedicated tracer for explicit Langfuse observations and flushes completed spans on shutdown. The scaffold does not emit investigation traces yet. Use synthetic cases for initial traces and evaluations. See [C-08](../../specs/kyc-investigation/clarifications.md#c-08-processing-boundary-and-access) for the open decisions on hosting and permitted trace data.
+To check delivery, start the API with `pnpm --filter @kyc/api dev`, send `curl -X POST http://127.0.0.1:3000/model/smoke`, then open Tracing in the Langfuse project and look for `openrouter-completion`. The generation records the configured model, duration, token counts when available, and a generic error status on failure. Prompt and response text stay out of the trace. The API flushes completed observations on shutdown. See [C-08](../../specs/kyc-investigation/clarifications.md#c-08-processing-boundary-and-access) for the data boundary.
+
+## Synthetic ownership investigation
+
+Generate the baseline from the repository root with `pnpm generate:kyb --scenario corporate-owner --seed 42`. Set `KYB_DATASET_ROOT` to the absolute dataset directory printed by the generator. Regenerate older datasets to obtain the structured evaluation references. In deployments without a Git checkout, set `APP_COMMIT` to the application commit SHA.
+
+Start the API, substitute the generated case ID below, and send one request for the two-revision baseline.
+
+```sh
+curl -X POST "http://127.0.0.1:3000/cases/<caseId>/investigations"
+```
+
+Append `?revision=2` to select only the second revision. Each POST starts fresh runs. HTTP 201 returns an ordered array with the run and trace IDs for each revision. Completed items contain the report and score export status. Failed items identify the dataset, model, or schema stage. A score export failure preserves the report. An invalid revision selector returns 400. A missing case or revision returns 404.
+
+The synthetic baseline sends the selected snapshot's review date, subject and materials to OpenRouter. Langfuse receives the synthetic input, report, version metadata and three scores with explanations. Look up each returned trace ID to inspect ownership, evidence and missing evidence independently.

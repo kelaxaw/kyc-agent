@@ -1,0 +1,15 @@
+# Organizing ownership evaluations and prompt versions
+
+## Where the checks belong
+
+Langfuse's TypeScript example runs an existing application and evaluates its output against reviewed cases. Teams with a Vitest suite can reuse their local grading functions and publish results to Langfuse. Its experiment comparison guide recommends fixing the dataset and evaluators when comparing two application versions and recording the versions used. [Evaluating an existing application](https://langfuse.com/resources/engineering/evaluate-existing-application) · [Comparing experiments](https://langfuse.com/docs/evaluation/experiments/compare-experiments)
+
+For this repository, group the ownership scorers and their unit tests by the feature they assess. An experiment describes a particular comparison, such as running the same two Globex revisions against two prompt versions. Reuse the three scorers in each comparison. Keep generated snapshots, score exports, and model responses outside Git. The investigation service owns the prompt and report schema used in ordinary application runs. The evaluation path alone reads the authored reference. [Ownership plan](ownership-evaluation-plan.md) · [Synthetic case layout](../../data/kyb/README.md)
+
+For example, Alice's indirect ownership in revision 2 requires citations to both the Globex register and the Acme extract. The evidence scorer can compare those ID sets locally, report the missing register ID, and return zero. The score writer can attach that result and its explanation to the report's trace. Changing where scores are published then requires no change to how the evidence is judged. [Authored ownership expectations](../../data/kyb/scenarios/corporate-owner.json) · [Publishing scores](https://langfuse.com/docs/evaluation/evaluation-methods/scores-via-sdk)
+
+## Where the prompt belongs
+
+Google's Compass example keeps prompt files alongside application code, uses the same version control, and deploys them together. This suits the first ownership report because its system prompt and output schema are reviewed as a pair. Keep a single authoritative prompt in the ownership feature. Record the actual prompt version on every revision's run. A digest of the exact prompt text identifies an edit even during a local run before commit. Git history can recover the text from a committed release. [Google's Compass implementation](https://developers.googleblog.com/how-firebase-genkit-helped-add-ai-to-our-compass-app/)
+
+Langfuse Prompt Management supports a different release workflow when editors need to promote or roll back a prompt independently of an application deployment. Each saved version has its own ID. A deployment label such as `production` points to a version and can be moved back. For a baseline spanning multiple case revisions, resolve or pin the version once for the batch and record the resolved ID on each result. This keeps both revisions comparable if the label moves during the run. [Prompt version control](https://langfuse.com/docs/prompt-management/features/prompt-version-control) · [Managing prompts at scale](https://langfuse.com/resources/engineering/prompt-management-at-scale)

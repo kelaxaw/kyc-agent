@@ -9,6 +9,6 @@ export class LlmController {
   @Post('smoke')
   @HttpCode(HttpStatus.OK)
   smoke() {
-    return this.llm.complete('Reply with exactly: KYC model connection OK.');
+    return this.llm.smoke();
   }
 }

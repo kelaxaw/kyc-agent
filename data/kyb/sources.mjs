@@ -17,7 +17,7 @@ export function visibleRecords(collection, source, snapshot) {
       ({ caseId, firstRevision, material }) =>
         caseId === snapshot.caseId &&
         firstRevision <= snapshot.revision &&
-        material.fields.sourceDate <= snapshot.asOf,
+        material.fields.sourceDate <= snapshot.reviewDate,
     )
     .map((entry) => entry.material)
     .filter(
