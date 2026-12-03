@@ -6,7 +6,16 @@ import { z } from 'zod';
 
 import type { CaseContext } from '../../investigations/ownership/case-context.js';
 
-import { OwnershipReportSchema } from '../../investigations/ownership/ownership-report.js';
+import {
+  OwnershipReportSchema,
+  type OwnershipReport,
+} from '../../investigations/ownership/ownership-report.js';
+
+export interface OwnershipExperimentItem {
+  input: CaseContext;
+  expectedOutput: OwnershipReport;
+  metadata: { caseId: string; revision: number; seed: number; scenarioId?: string };
+}
 
 export async function readOwnershipReference(
   root: string,

@@ -26,19 +26,15 @@ const emptyReport = { ownership: [], missingEvidence: [] };
 
 type Run = { runId: string; traceId: string };
 
-type Score = { traceId: string; name: string; value: number; dataType: string; comment: string };
-
 let app: NestFastifyApplication;
 
 let caseId: string;
 
 let firstFailure: 'model' | 'schema' | undefined;
 
-let scoreStatus: number;
-
 let modelCalls: number;
 
-const scores: Score[] = [];
+const outboundPaths: string[] = [];
 
 const exporter = new InMemorySpanExporter();
 
@@ -51,42 +47,21 @@ function opaqueCaseId() {
 const investigationInputs = {
   listRevisions: vi.fn(async (id: string) => (id === caseId ? [later, earlier] : [])),
   load: vi.fn(async (id: string, revision: number) => ({
-    input: { materials: [] },
-    expectedOutput: { ownership: [], missingEvidence: [] },
-    metadata: { caseId: id, revision, seed: 1 },
+    reviewDate: '2026-11-20',
+    subject: {
+      legalName: 'Test Company',
+      jurisdiction: 'DE',
+      registrationNumber: id,
+      sourceId: 'form',
+    },
+    materials: [{ id: 'form', type: 'application', origin: 'applicant', fields: { revision } }],
   })),
 };
 
 async function receive(input: Parameters<typeof fetch>[0], init?: RequestInit) {
   const request = new Request(input, init);
 
-  if (
-    request.method === 'POST' &&
-    request.url === 'https://scores.example.test/api/public/scores'
-  ) {
-    const batch: Score[] = await request.json();
-
-    if (!Array.isArray(batch))
-      return Response.json({ message: 'Expected a score array' }, { status: 400 });
-
-    scores.push(...batch);
-
-    if (scoreStatus === 207) {
-      return Response.json(
-        {
-          accepted: batch.length - 1,
-          rejected: 1,
-          errors: [{ message: 'Score rejected' }],
-        },
-        { status: 207 },
-      );
-    }
-
-    return Response.json(
-      { message: scoreStatus === 202 ? 'Accepted' : 'Forbidden' },
-      { status: scoreStatus },
-    );
-  }
+  outboundPaths.push(new URL(request.url).pathname);
 
   if (
     request.method !== 'POST' ||
@@ -117,6 +92,12 @@ async function receive(input: Parameters<typeof fetch>[0], init?: RequestInit) {
 
   return Response.json({
     id: 'synthetic-completion',
+    usage: {
+      prompt_tokens: 120,
+      completion_tokens: 30,
+      total_tokens: 150,
+      cost: modelCalls === 1 ? 0.00015 : 0,
+    },
     choices: [{ index: 0, message, finish_reason: tool ? 'tool_calls' : 'stop' }],
   });
 }
@@ -159,11 +140,9 @@ beforeEach(() => {
 
   firstFailure = undefined;
 
-  scoreStatus = 202;
-
   modelCalls = 0;
 
-  scores.length = 0;
+  outboundPaths.length = 0;
 
   exporter.reset();
 });
@@ -186,24 +165,6 @@ function investigate(query = '', id = caseId) {
   return app.inject({ method: 'POST', url: '/cases/' + id + '/investigations' + query });
 }
 
-function assertScores(traceId: string) {
-  const received = scores.filter((score) => score.traceId === traceId);
-
-  expect(received.map((score) => score.name).sort()).toEqual([
-    'evidence',
-    'missing_evidence',
-    'ownership',
-  ]);
-
-  for (const score of received) {
-    expect(score.dataType).toBe('BOOLEAN');
-
-    expect([0, 1]).toContain(score.value);
-
-    expect(score.comment).toMatch(/\S/);
-  }
-}
-
 function assertRun(item: Run, revision: number) {
   expect(item).toMatchObject({
     caseId,
@@ -217,7 +178,7 @@ function assertRun(item: Run, revision: number) {
   ).toBe(true);
 }
 
-test('starts one run and exports three scores per available revision in numeric order', async () => {
+test('generates and traces one report per revision in numeric order', async () => {
   const response = await investigate();
 
   expect(response.statusCode).toBe(201);
@@ -234,28 +195,43 @@ test('starts one run and exports three scores per available revision in numeric 
 
   expect(modelCalls).toBe(revisions.length);
 
-  expect(scores).toHaveLength(3 * revisions.length);
-
   for (const [index, revision] of revisions.entries()) {
     const item = items[index];
 
     assertRun(item, revision);
 
+    expect(item).not.toHaveProperty('scoreExport');
+
+    const span = exporter
+      .getFinishedSpans()
+      .find((entry) => entry.spanContext().traceId === item.traceId);
+
+    expect(span?.attributes['langfuse.observation.input']).toContain('Test Company');
+
+    expect(span?.attributes['langfuse.observation.output']).toBe(JSON.stringify(item.report));
+
+    expect(span?.attributes['langfuse.observation.usage_details']).toBe(
+      JSON.stringify({ input: 120, output: 30, total: 150 }),
+    );
+
+    expect(span?.attributes['langfuse.observation.cost_details']).toBe(
+      JSON.stringify({ total: index === 0 ? 0.00015 : 0 }),
+    );
+
     expect(item).toMatchObject({
       status: 'completed',
       report: expect.any(Object),
-      scoreExport: 'accepted',
     });
-
-    assertScores(item.traceId);
   }
+
+  expect(outboundPaths).toEqual(revisions.map(() => '/api/v1/chat/completions'));
 
   expect(items[0].runId).not.toBe(items[1].runId);
 
   expect(items[0].traceId).not.toBe(items[1].traceId);
 });
 
-test('starts one run and exports three linked scores for the selected revision', async () => {
+test('generates one traced report for the selected revision', async () => {
   const response = await investigate('?revision=' + later);
 
   expect(response.statusCode).toBe(201);
@@ -271,7 +247,6 @@ test('starts one run and exports three linked scores for the selected revision',
   expect(item).toMatchObject({
     status: 'completed',
     report: expect.any(Object),
-    scoreExport: 'accepted',
   });
 
   expect(investigationInputs.listRevisions).toHaveBeenCalledExactlyOnceWith(caseId);
@@ -279,13 +254,9 @@ test('starts one run and exports three linked scores for the selected revision',
   expect(investigationInputs.load).toHaveBeenCalledExactlyOnceWith(caseId, later);
 
   expect(modelCalls).toBe(1);
-
-  expect(scores).toHaveLength(3);
-
-  assertScores(item.traceId);
 });
 
-test('assigns fresh run and trace IDs and exports separate scores on repeated POSTs', async () => {
+test('assigns fresh run and trace IDs on repeated POSTs', async () => {
   const first = await investigate('?revision=' + later);
 
   expect(first.statusCode).toBe(201);
@@ -293,8 +264,6 @@ test('assigns fresh run and trace IDs and exports separate scores on repeated PO
   const a = first.json()[0];
 
   assertRun(a, later);
-
-  assertScores(a.traceId);
 
   const second = await investigate('?revision=' + later);
 
@@ -309,16 +278,10 @@ test('assigns fresh run and trace IDs and exports separate scores on repeated PO
   expect(a.traceId).not.toBe(b.traceId);
 
   expect(modelCalls).toBe(2);
-
-  expect(scores).toHaveLength(6);
-
-  assertScores(a.traceId);
-
-  assertScores(b.traceId);
 });
 
 test.each(['0', '-1', '1.5', 'abc', '', '9007199254740992', '1&revision=2', '2&revision=2'])(
-  'rejects the revision query "%s" before calling the model or exporting scores',
+  'rejects the revision query "%s" before calling the model',
   async (query) => {
     const response = await investigate('?revision=' + query);
 
@@ -327,8 +290,6 @@ test.each(['0', '-1', '1.5', 'abc', '', '9007199254740992', '1&revision=2', '2&r
     expect(investigationInputs.load).not.toHaveBeenCalled();
 
     expect(modelCalls).toBe(0);
-
-    expect(scores).toHaveLength(0);
   },
 );
 
@@ -352,8 +313,6 @@ test.each(['unknown case', 'absent revision'])(
     expect(investigationInputs.load).not.toHaveBeenCalled();
 
     expect(modelCalls).toBe(0);
-
-    expect(scores).toHaveLength(0);
   },
 );
 
@@ -371,12 +330,7 @@ function assertMixedBatch(items: Run[], stage: 'dataset' | 'model' | 'schema') {
   expect(completed).toMatchObject({
     status: 'completed',
     report: expect.any(Object),
-    scoreExport: 'accepted',
   });
-
-  expect(scores).toHaveLength(3);
-
-  assertScores(completed.traceId);
 
   expect(failed.traceId).not.toBe(completed.traceId);
 }
@@ -399,7 +353,7 @@ test('skips the model after an input read failure and completes the remaining re
 });
 
 test.each(['model', 'schema'] as const)(
-  'continues after a %s failure and scores only the completed run',
+  'continues after a %s failure and completes the next revision',
   async (stage) => {
     firstFailure = stage;
 
@@ -409,37 +363,16 @@ test.each(['model', 'schema'] as const)(
 
     assertMixedBatch(response.json(), stage);
 
+    const [failed] = response.json();
+
+    const span = exporter
+      .getFinishedSpans()
+      .find((entry) => entry.spanContext().traceId === failed.traceId);
+
+    expect(span?.attributes['langfuse.observation.cost_details']).toBe(
+      stage === 'schema' ? JSON.stringify({ total: 0.00015 }) : undefined,
+    );
+
     expect(modelCalls).toBe(2);
-  },
-);
-
-test.each([403, 207])(
-  'keeps the run completed and flags score delivery failure on HTTP %i',
-  async (status) => {
-    scoreStatus = status;
-
-    const response = await investigate('?revision=' + earlier);
-
-    expect(response.statusCode).toBe(201);
-
-    const items = response.json();
-
-    expect(items).toHaveLength(1);
-
-    const [completed] = items;
-
-    assertRun(completed, earlier);
-
-    expect(completed).toMatchObject({
-      status: 'completed',
-      report: expect.any(Object),
-      scoreExport: 'failed',
-    });
-
-    expect(modelCalls).toBe(1);
-
-    expect(scores.length).toBeGreaterThan(0);
-
-    expect(scores.every((score) => score.traceId === completed.traceId)).toBe(true);
   },
 );

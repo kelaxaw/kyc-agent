@@ -24,7 +24,7 @@ To check delivery, start the API with `pnpm --filter @kyc/api dev`, send `curl -
 
 ## Synthetic ownership investigation
 
-Generate the baseline from the repository root with `pnpm generate:kyb --scenario corporate-owner --seed 42`. Set `KYB_DATASET_ROOT` to the absolute dataset directory printed by the generator. Regenerate older datasets to obtain the structured evaluation references. In deployments without a Git checkout, set `APP_COMMIT` to the application commit SHA.
+Generate the baseline from the repository root with `pnpm generate:kyb --scenario corporate-owner --seed 42`. Set `KYB_DATASET_ROOT` to the absolute dataset directory printed by the generator. In deployments without a Git checkout, set `APP_COMMIT` to the application commit SHA.
 
 Start the API, substitute the generated case ID below, and send one request for the two-revision baseline.
 
@@ -32,6 +32,18 @@ Start the API, substitute the generated case ID below, and send one request for 
 curl -X POST "http://127.0.0.1:3000/cases/<caseId>/investigations"
 ```
 
-Append `?revision=2` to select only the second revision. Each POST starts fresh runs. HTTP 201 returns an ordered array with the run and trace IDs for each revision. Completed items contain the report and score export status. Failed items identify the dataset, model, or schema stage. A score export failure preserves the report. An invalid revision selector returns 400. A missing case or revision returns 404.
+Append `?revision=2` to select only the second revision. Each POST starts fresh runs. HTTP 201 returns an ordered array with the run and trace IDs for each revision. Completed items contain the generated report. Failed items identify the dataset, model, or schema stage. An invalid revision selector returns 400. A missing case or revision returns 404.
 
-The synthetic baseline sends the selected snapshot's review date, subject and materials to OpenRouter. Langfuse receives the synthetic input, report, version metadata and three scores with explanations. Look up each returned trace ID to inspect ownership, evidence and missing evidence independently.
+The synthetic baseline sends the selected snapshot's review date, subject and materials to OpenRouter. The configured Langfuse exporter sends each completed observation with its synthetic input, report or failure stage, and version metadata. Use the returned trace ID to inspect the generation. Run the experiment below to compare reports against revision references.
+
+### Compare repeated runs in Langfuse Experiments
+
+Set `KYB_DATASET_ROOT` to the absolute path printed by the generator. Configure the OpenRouter and Langfuse settings in the environment or in `apps/api/.env`. From the repository root, run the following for the seed 42 Globex case:
+
+```sh
+pnpm eval:ownership --case-id B-2270adc1b2e36bc2 --repeats 5
+```
+
+Each repeat creates a separate Langfuse experiment over all revisions of that case. Five repeats of the two-revision case make ten model calls. Omit `--repeats` for a single series. The command reads the synthetic dataset once, invokes the same report generator as the API, and scores ownership, evidence citations, and missing evidence against the revision reference. The reference is available to the evaluators and stored with the experiment item. Only the case input goes to the model.
+
+Open the printed experiment links to compare the same revision across runs. A failed task or missing evaluation gives the command a nonzero exit status. A completed evaluation with a false score remains available for comparison.

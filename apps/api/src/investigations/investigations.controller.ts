@@ -2,12 +2,14 @@ import { BadRequestException, Controller, Inject, Param, Post, Query } from '@ne
 
 import { ApiCreatedResponse, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
-import { InvestigationRunsService } from './investigation-runs.service.js';
+import { InvestigationsService } from './investigations.service.js';
 
 @ApiTags('Investigations')
 @Controller('cases/:caseId/investigations')
 export class InvestigationsController {
-  constructor(@Inject(InvestigationRunsService) private readonly runs: InvestigationRunsService) {}
+  constructor(
+    @Inject(InvestigationsService) private readonly investigations: InvestigationsService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Generate an ownership report for each selected case revision' })
@@ -20,12 +22,12 @@ export class InvestigationsController {
   })
   @ApiCreatedResponse({ description: 'Run results and trace IDs for the selected revisions.' })
   run(@Param('caseId') caseId: string, @Query('revision') raw?: unknown) {
-    if (raw === undefined) return this.runs.run(caseId);
+    if (raw === undefined) return this.investigations.run(caseId);
 
     if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw) || !Number.isSafeInteger(Number(raw))) {
       throw new BadRequestException('Supply revision once as a positive integer.');
     }
 
-    return this.runs.run(caseId, Number(raw));
+    return this.investigations.run(caseId, Number(raw));
   }
 }

@@ -1,10 +1,10 @@
-import type { InvestigationInput } from '../../investigations/investigation-input.js';
+import type { OwnershipExperimentItem } from './reference.js';
 
 import type { OwnershipReport } from '../../investigations/ownership/ownership-report.js';
 
 export const scorerVersion = '1';
 
-type EvaluatorParams = InvestigationInput & { output: OwnershipReport };
+type EvaluatorParams = OwnershipExperimentItem & { output: OwnershipReport };
 
 type Finding = OwnershipReport['ownership'][number];
 

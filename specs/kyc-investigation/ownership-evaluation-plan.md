@@ -1,5 +1,7 @@
 # Ownership report and baseline evaluation plan
 
+**Implementation update.** The HTTP endpoint generates and traces reports. The Langfuse SDK experiment reads evaluation references, runs the three scorers, and publishes scores. The original delivery plan below describes the earlier HTTP scoring design. See the [API guide](../../apps/api/README.md#compare-repeated-runs-in-langfuse-experiments) for the current workflow.
+
 Use the [project glossary](../../GLOSSARY.md) for case revisions, ownership findings, and evidence citations.
 
 Run the first experiment on the two revisions of the synthetic Globex case generated from `corporate-owner` with seed `42`. Make one model call per revision. Use the same prompt, output schema, and evaluators for both calls.

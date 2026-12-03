@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { InvestigationInput } from '../../investigations/investigation-input.js';
+import type { OwnershipExperimentItem } from './reference.js';
 
 import type { OwnershipReport } from '../../investigations/ownership/ownership-report.js';
 
@@ -20,7 +20,7 @@ const reference: OwnershipReport = {
 };
 
 function item() {
-  const input: InvestigationInput = {
+  const input: OwnershipExperimentItem = {
     input: {
       reviewDate: '2026-11-25',
       subject: {

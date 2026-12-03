@@ -6,6 +6,7 @@
     "node": "26.x"
   },
   "scripts": {
+    "eval:ownership": "pnpm --filter @kyc/api run eval:ownership",
     "prepare": "husky",
     "dev": "turbo run dev",
     "build": "turbo run build",

@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
+import { readOwnershipReference } from '../evals/ownership/reference.js';
+
 import { FileInvestigationInputs } from './investigation-input.js';
 
 const reader = new FileInvestigationInputs();
@@ -46,13 +48,15 @@ it('passes the complete ordered materials and correct review date for each snaps
       await readFile(join(root, 'cases', caseId, revision + '.json'), 'utf8'),
     );
 
-    const { input, metadata } = await reader.load(caseId, revision);
+    const input = await reader.load(caseId, revision);
 
     expect(input).toEqual({
       reviewDate: revision === 1 ? '2026-11-20' : '2026-11-25',
       subject: snapshot.subject,
       materials: snapshot.materials,
     });
+
+    const { metadata } = await readOwnershipReference(root, caseId, revision, input);
 
     expect(metadata).toEqual({ caseId, revision, seed: 42, scenarioId: 'corporate-owner' });
   }
@@ -65,11 +69,13 @@ it('rejects mismatched references and citations outside the selected snapshot', 
 
   await writeFile(path, JSON.stringify({ ...reference, revision: 2 }));
 
-  await expect(reader.load(caseId, 1)).rejects.toThrow();
+  const input = await reader.load(caseId, 1);
+
+  await expect(readOwnershipReference(root, caseId, 1, input)).rejects.toThrow();
 
   reference.ownership[0].sourceIds = ['future-material'];
 
   await writeFile(path, JSON.stringify(reference));
 
-  await expect(reader.load(caseId, 1)).rejects.toThrow('future-material');
+  await expect(readOwnershipReference(root, caseId, 1, input)).rejects.toThrow('future-material');
 });

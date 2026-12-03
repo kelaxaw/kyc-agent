@@ -1,12 +1,39 @@
+import { BaseCallbackHandler } from '@langchain/core/callbacks/base';
+
 import type { BaseMessageLike } from '@langchain/core/messages';
 
 import type { z } from 'zod';
 
 import { ChatOpenRouter } from '@langchain/openrouter';
 
-import { startObservation } from '@langfuse/tracing';
+import { type LangfuseGeneration, startObservation } from '@langfuse/tracing';
 
 import { BadGatewayException, Injectable, ServiceUnavailableException } from '@nestjs/common';
+
+function usageCallback(generation: LangfuseGeneration) {
+  const handler = BaseCallbackHandler.fromMethods({
+    handleLLMEnd(result) {
+      const usage = result.llmOutput?.tokenUsage;
+
+      if (!usage) return;
+
+      generation.update({
+        usageDetails: {
+          input: usage.prompt_tokens,
+          output: usage.completion_tokens,
+          total: usage.total_tokens,
+        },
+        costDetails:
+          Number.isFinite(usage.cost) && usage.cost >= 0 ? { total: usage.cost } : undefined,
+      });
+    },
+  });
+
+  // Record the provider charge before structured output parsing can fail or end the span.
+  handler.awaitHandlers = true;
+
+  return handler;
+}
 
 @Injectable()
 export class LlmService {
@@ -31,15 +58,32 @@ export class LlmService {
   async generate<S extends z.ZodObject>({
     messages,
     schema,
+    observation,
   }: {
     messages: BaseMessageLike[];
     schema: S;
+    observation?: LangfuseGeneration;
   }): Promise<z.output<S>> {
-    const generator = this.configuredClient().withStructuredOutput(schema);
+    const client = this.configuredClient();
 
-    const result = await generator.invoke(messages, { signal: AbortSignal.timeout(60_000) });
+    const generation =
+      observation ??
+      startObservation('openrouter-completion', { model: client.model }, { asType: 'generation' });
 
-    return schema.parse(result);
+    try {
+      const result = await client.withStructuredOutput(schema).invoke(messages, {
+        signal: AbortSignal.timeout(60_000),
+        callbacks: [usageCallback(generation)],
+      });
+
+      return schema.parse(result);
+    } catch (error) {
+      generation.update({ level: 'ERROR', statusMessage: 'Structured generation failed.' });
+
+      throw error;
+    } finally {
+      if (!observation) generation.end();
+    }
   }
 
   async smoke(): Promise<{ model: string; text: string }> {
@@ -56,19 +100,8 @@ export class LlmService {
     try {
       const response = await client.invoke('Reply with exactly: KYC model connection OK.', {
         signal: AbortSignal.timeout(15_000),
+        callbacks: [usageCallback(generation)],
       });
-
-      const usage = response.usage_metadata;
-
-      if (usage) {
-        generation.update({
-          usageDetails: {
-            input: usage.input_tokens,
-            output: usage.output_tokens,
-            total: usage.total_tokens,
-          },
-        });
-      }
 
       const text = response.text;
 
