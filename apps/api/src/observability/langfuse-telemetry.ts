@@ -1,6 +1,9 @@
 import { LangfuseSpanProcessor } from '@langfuse/otel';
+
 import { setLangfuseTracerProvider } from '@langfuse/tracing';
+
 import { Injectable, type OnApplicationShutdown, type OnModuleInit } from '@nestjs/common';
+
 import { TracerProvider } from '@opentelemetry/sdk-trace';
 
 @Injectable()
@@ -21,12 +24,14 @@ export class LangfuseTelemetry implements OnModuleInit, OnApplicationShutdown {
     this.tracerProvider = new TracerProvider({
       spanProcessors: [new LangfuseSpanProcessor({ baseUrl, publicKey, secretKey })],
     });
+
     setLangfuseTracerProvider(this.tracerProvider);
   }
 
   async onApplicationShutdown() {
     if (this.tracerProvider) {
       setLangfuseTracerProvider(null);
+
       await this.tracerProvider.shutdown();
     }
   }

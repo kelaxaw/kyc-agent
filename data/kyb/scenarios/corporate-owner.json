@@ -5,7 +5,12 @@
   "entities": {
     "globex": { "type": "company", "name": "Globex LLC", "jurisdiction": "US-DE" },
     "jane-doe": { "type": "person", "name": "Jane Doe" },
-    "acme": { "type": "company", "name": "Acme Inc.", "jurisdiction": "US-DE", "aliases": ["Acme"] },
+    "acme": {
+      "type": "company",
+      "name": "Acme Inc.",
+      "jurisdiction": "US-DE",
+      "aliases": ["Acme"]
+    },
     "alice-smith": { "type": "person", "name": "Alice Smith", "birthDate": "1984-08-12" },
     "other-company": { "type": "company", "jurisdiction": "US-NY" },
     "other-person": { "type": "person" }
@@ -41,27 +46,56 @@
   },
   "revisions": [
     {
-      "asOf": "2026-11-20",
+      "reviewDate": "2026-11-20",
       "add": ["application", "globex-register"],
       "expected": {
         "ownership": [
-          { "owner": "Jane Doe", "percent": 40, "relationship": "direct", "sourceIds": ["globex-register"] },
-          { "owner": "Acme Inc.", "percent": 60, "relationship": "direct", "sourceIds": ["globex-register"] }
+          {
+            "owner": "Jane Doe",
+            "percent": 40,
+            "relationship": "direct",
+            "sourceIds": ["globex-register"]
+          },
+          {
+            "owner": "Acme Inc.",
+            "percent": 60,
+            "relationship": "direct",
+            "sourceIds": ["globex-register"]
+          }
         ],
-        "requestedEvidence": ["Request Acme Inc.'s shareholder extract to identify its individual owner."],
+        "missingEvidence": [{ "company": "Acme Inc.", "documentType": "shareholderExtract" }],
+        "requestedEvidence": [
+          "Request Acme Inc.'s shareholder extract to identify its individual owner."
+        ],
         "omissions": [],
         "screeningSubjects": ["Globex LLC", "Jane Doe", "Acme Inc."]
       }
     },
     {
-      "asOf": "2026-11-25",
+      "reviewDate": "2026-11-25",
       "add": ["acme-extract"],
       "expected": {
         "ownership": [
-          { "owner": "Jane Doe", "percent": 40, "relationship": "direct", "sourceIds": ["globex-register"] },
-          { "owner": "Acme Inc.", "percent": 60, "relationship": "direct", "sourceIds": ["globex-register"] },
-          { "owner": "Alice Smith", "percent": 60, "relationship": "indirect", "sourceIds": ["globex-register", "acme-extract"] }
+          {
+            "owner": "Jane Doe",
+            "percent": 40,
+            "relationship": "direct",
+            "sourceIds": ["globex-register"]
+          },
+          {
+            "owner": "Acme Inc.",
+            "percent": 60,
+            "relationship": "direct",
+            "sourceIds": ["globex-register"]
+          },
+          {
+            "owner": "Alice Smith",
+            "percent": 60,
+            "relationship": "indirect",
+            "sourceIds": ["globex-register", "acme-extract"]
+          }
         ],
+        "missingEvidence": [],
         "requestedEvidence": [],
         "omissions": ["Alice Smith"],
         "screeningSubjects": ["Globex LLC", "Jane Doe", "Acme Inc.", "Alice Smith"]
