@@ -29,6 +29,8 @@ KYC-01 and KYC-02 can proceed independently. KYC-11 depends on KYC-01 and can pr
 
 ## Later iterations
 
+The [frontend delivery plan](frontend-implementation-plan.md) breaks the officer workspace into page and feature handoffs, starting with the applications queue.
+
 | Task | Dependencies | Verifiable outcome |
 | --- | --- | --- |
 | **KYC-03 Validate generated inputs and integrate test sources** | KYC-02, KYC-11 | Validate snapshots and model input fields. Deterministic prior-application and sanctions adapters distinguish a match, a zero-hit response, and an error. |
