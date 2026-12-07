@@ -1,3 +1,7 @@
+# Collaboration
+
+- Do exactly what the user asks. Suggest solutions or next steps only when the user explicitly asks for them. When the user shares their own solution for review, give feedback on that solution.
+
 # Repository language
 
 - Use English for all repository-authored text that enters Git history, including documentation, specifications, code comments, user-facing copy, synthetic fixture text, and commit messages.
@@ -12,3 +16,9 @@
 # Synthetic case data
 
 - Store scenario definitions and generator code in Git. Generate case snapshots, source responses, and evaluation references outside Git.
+
+# Web interface
+
+- Follow the [React DOM ref rules](docs/code-rules/react-dom-refs.md) when accessing rendered elements.
+- Follow the [React event handler rules](docs/code-rules/react-event-handlers.md) when implementing or updating frontend features.
+- Follow the [CSS and Tailwind rules](docs/code-rules/css-and-tailwind.md) when implementing or updating interface components.
