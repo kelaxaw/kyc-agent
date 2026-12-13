@@ -119,8 +119,8 @@ Keep queue filters, sort, pagination, case, revision, tab and selected evidence 
 ## Conventions for every handoff
 
 - Write interface copy in English. Use the existing dependencies and shadcn/ui components.
-- Check that JSX event props in new or edited components receive named handler references. Follow the [React event handler rules](../../docs/code-rules/react-event-handlers.md).
-- Use `useRef` for DOM access in components and feature hooks, including queue-row focus restoration. Follow the [React DOM ref rules](../../docs/code-rules/react-dom-refs.md).
-- Follow the [Tailwind styling rules](../../docs/code-rules/css-and-tailwind.md) for every page and component. Compose standard utilities in TSX. Register missing tokens or utilities in the shared Tailwind entry. Check each handoff for feature stylesheets, handwritten component classes and arbitrary style values in TSX.
+- Check that JSX event props in new or edited components receive named handler references. Follow the [React event handler rules](../../docs/code-rules/frontend/react-event-handlers.md).
+- Use `useRef` for DOM access in components and feature hooks, including queue-row focus restoration. Follow the [React DOM ref rules](../../docs/code-rules/frontend/react-dom-refs.md).
+- Follow the [Tailwind styling rules](../../docs/code-rules/frontend/css-and-tailwind.md) for every page and component. Compose standard utilities in TSX. Register missing tokens or utilities in the shared Tailwind entry. Check each handoff for feature stylesheets, handwritten component classes and arbitrary style values in TSX.
 - Keep generated snapshots, source responses and evaluation references outside Git. Use retained case materials for the UI. Use scenario definitions and generator code for reproducible demo inputs.
 - Verify each implemented slice with `pnpm --filter @kyc/web typecheck`, `pnpm --filter @kyc/web test` and `pnpm --filter @kyc/web build`. Exercise its acceptance flow in the browser, including keyboard navigation. At handoff, identify any simulated integration.

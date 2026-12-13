@@ -1,0 +1,53 @@
+[    1339ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[   83546ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[  787547ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/features/case-review/components/ReviewWorkspace.tsx?t=1796300368219:1
+[  787548ms] [ERROR] [vite] Failed to reload /src/features/case-review/CaseScreen.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:364
+[  787552ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/features/case-review/components/FindingPanel.tsx?t=1796300368218:1
+[  787552ms] [ERROR] [vite] Failed to reload /src/features/case-review/components/FindingPanel.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:364
+[  787553ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/features/case-review/components/ReviewWorkspace.tsx?t=1796300368219:1
+[  787554ms] [ERROR] [vite] Failed to reload /src/features/case-review/components/ReviewWorkspace.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:364
+[  825450ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/features/case-review/components/ReviewWorkspace.tsx?t=1796300368219:1
+[  825450ms] [ERROR] [vite] Failed to reload /src/features/case-review/CaseScreen.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:364
+[  825462ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:5173/src/features/case-review/components/ReviewWorkspace.tsx?t=1796300368219:1
+[  825462ms] [ERROR] [vite] Failed to reload /src/features/case-review/CaseScreen.tsx. This could be due to syntax errors or importing non-existent modules. (see errors above) @ http://127.0.0.1:5173/@vite/client:364
+[  877640ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[  969928ms] [ERROR] React has detected a change in the order of Hooks called by %s. This will lead to bugs and errors if not fixed. For more information, read the Rules of Hooks: https://react.dev/link/rules-of-hooks
+
+   Previous render            Next render
+   ------------------------------------------------------
+%s   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ CaseScreen 1. useContext                 useContext
+2. useContext                 useContext
+3. useContext                 useContext
+4. useContext                 useContext
+5. useContext                 useContext
+6. useContext                 useContext
+7. useContext                 useContext
+8. useContext                 useContext
+9. useContext                 useContext
+10. useContext                useContext
+11. useRef                    useRef
+12. useLayoutEffect           useLayoutEffect
+13. useCallback               useCallback
+14. useRef                    useState
+ @ http://127.0.0.1:5173/@vite/client:364
+[  969935ms] Error: Should have a queue. You are likely calling Hooks conditionally, which is not allowed. (https://react.dev/link/invalid-hook-call)
+    at updateReducerImpl (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:4609:30)
+    at updateReducer (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:4605:11)
+    at Object.useState (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:14565:13)
+    at exports.useState (http://127.0.0.1:5173/node_modules/.vite/deps/react-DTO2pCv8.js?v=82e71677:792:31)
+    at useCaseLocation (http://127.0.0.1:5173/src/features/case-review/hooks/use-case-location.ts?t=1796300550567:7:42)
+    at CaseScreen (http://127.0.0.1:5173/src/features/case-review/CaseScreen.tsx?t=1796300550567:15:19)
+    at Object.react_stack_bottom_frame (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:14132:12)
+    at renderWithHooks (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:4397:19)
+    at updateFunctionComponent (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:5768:16)
+    at beginWork (http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:6384:20)
+[  969934ms] [WARNING] %s
+
+%s
+ An error occurred in the <CaseScreen> component. Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries. @ http://127.0.0.1:5173/@vite/client:364
+[  992396ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[ 1012094ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[ 1068631ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794
+[ 2384139ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://127.0.0.1:5173/node_modules/.vite/deps/react-dom_client.js?v=82e71677:15794

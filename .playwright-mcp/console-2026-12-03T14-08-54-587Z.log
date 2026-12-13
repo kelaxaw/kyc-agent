@@ -1,0 +1,23 @@
+[   34852ms] [ERROR] Failed to load resource: net::ERR_TIMED_OUT @ https://cdn5.helpdeskeddy.com//js/contact-widget.js:1
+[   41453ms] ReferenceError: gtag is not defined
+    at <anonymous>:2:3
+    at https://mc.yandex.ru/metrika/tag.js:20:113
+    at Bs (https://mc.yandex.ru/metrika/tag.js:391:429)
+    at Cs (https://mc.yandex.ru/metrika/tag.js:392:191)
+    at https://mc.yandex.ru/metrika/tag.js:393:193
+    at c (https://mc.yandex.ru/metrika/tag.js:69:90)
+    at https://mc.yandex.ru/metrika/tag.js:69:220
+    at https://mc.yandex.ru/metrika/tag.js:68:150
+    at https://mc.yandex.ru/metrika/tag.js:12:241
+    at https://mc.yandex.ru/metrika/tag.js:12:61
+[   41453ms] ReferenceError: gtag is not defined
+    at <anonymous>:2:3
+    at https://mc.yandex.ru/metrika/tag.js:20:113
+    at Bs (https://mc.yandex.ru/metrika/tag.js:391:429)
+    at Cs (https://mc.yandex.ru/metrika/tag.js:392:191)
+    at https://mc.yandex.ru/metrika/tag.js:393:193
+    at c (https://mc.yandex.ru/metrika/tag.js:69:90)
+    at https://mc.yandex.ru/metrika/tag.js:69:220
+    at https://mc.yandex.ru/metrika/tag.js:68:150
+    at https://mc.yandex.ru/metrika/tag.js:12:241
+    at https://mc.yandex.ru/metrika/tag.js:12:61

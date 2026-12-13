@@ -19,6 +19,4 @@
 
 # Web interface
 
-- Follow the [React DOM ref rules](docs/code-rules/react-dom-refs.md) when accessing rendered elements.
-- Follow the [React event handler rules](docs/code-rules/react-event-handlers.md) when implementing or updating frontend features.
-- Follow the [CSS and Tailwind rules](docs/code-rules/css-and-tailwind.md) when implementing or updating interface components.
+- Follow the [frontend code rules](docs/code-rules/frontend/) when implementing or updating the web interface.
